@@ -1,6 +1,8 @@
 FROM python:3.12-slim
 
-RUN apt-get update \
+ARG PLATFORM_CACHE_DATE=none
+RUN echo "Mise à jour système du $PLATFORM_CACHE_DATE" \
+    && apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libzstd1 \
     && apt-get clean \
