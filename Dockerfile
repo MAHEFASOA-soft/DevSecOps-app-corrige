@@ -1,5 +1,11 @@
 FROM python:3.12-slim
 
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --timeout 100 --retries 10 -r requirements.txt
+
 ARG PLATFORM_CACHE_DATE=none
 RUN echo "Mise à jour système du $PLATFORM_CACHE_DATE" \
     && apt-get update \
@@ -7,12 +13,6 @@ RUN echo "Mise à jour système du $PLATFORM_CACHE_DATE" \
     && apt-get install -y --no-install-recommends libzstd1 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir --timeout 100 --retries 10 -r requirements.txt
 
 COPY app.py .
 RUN useradd --system --uid 10001 --no-create-home appuser
